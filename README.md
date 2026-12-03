@@ -1,4 +1,6 @@
-# TailGuard AI — Autonomous Solana Long-Tail Pre-Trade Risk Firewall & MCP Server
+﻿# TailGuard AI — Autonomous Solana Long-Tail Pre-Trade Risk Firewall & MCP Server
+
+[![Live API & Engine CI](https://github.com/Sealkeeper/tailguard-solana-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Sealkeeper/tailguard-solana-agent/actions/workflows/ci.yml)
 
 > **Superteam × CoinGecko `Long Tail` Solana Hackathon — Trading & Financial Markets Track**
 > **Live Interactive App**: **[https://sealkeeper.github.io/tailguard-solana-agent/](https://sealkeeper.github.io/tailguard-solana-agent/)**
