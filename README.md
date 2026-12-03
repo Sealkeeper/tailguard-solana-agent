@@ -1,24 +1,68 @@
 # TailGuard AI — Autonomous Solana Long-Tail Pre-Trade Risk Firewall & MCP Server
 
-> **Built for the Superteam × CoinGecko `Long Tail` Solana Hackathon (AI Agents & Analytics Tracks)**
-> Live Interactive Dashboard: **[https://sealkeeper.github.io/tailguard-solana-agent/](https://sealkeeper.github.io/tailguard-solana-agent/)**
+> **Superteam × CoinGecko `Long Tail` Solana Hackathon — Trading & Financial Markets Track**
+> **Live Interactive App**: **[https://sealkeeper.github.io/tailguard-solana-agent/](https://sealkeeper.github.io/tailguard-solana-agent/)**
+> **Data Attribution**: On-chain Solana DEX pool telemetry & OHLCV data powered by **[CoinGecko API](https://www.coingecko.com/en/api)** & GeckoTerminal.
 
 ![TailGuard AI Live Solana Dashboard](docs/dashboard-preview.png)
 
 ---
 
-## Why TailGuard AI Exists
+## The Problem
 
-Solana's long-tail DEX ecosystem (Raydium, Orca, Meteora, PumpSwap) launches thousands of tokens daily. Autonomous AI trading agents (Solana Agent Kit, ElizaOS, Claude Code, Codex) fail catastrophically on long-tail pools because raw price feeds hide:
-1. **Ultra-thin exit liquidity** (high constant-product AMM price impact),
-2. **Wash-trading & sniper churn** (extreme `24h Vol / Liquidity > 12x`),
-3. **One-sided distribution or honeypot flows** (buy/sell transaction skew),
-4. **Severe FDV/Liquidity overhangs** and early-hour rug windows.
+Solana's long-tail DEX markets (Raydium, Orca, Meteora, PumpSwap) launch thousands of pools every week. Both human traders and autonomous trading agents lose capital because spot price charts conceal:
+1. **Thin AMM exit depth** (catastrophic constant-product price impact on market buys),
+2. **Wash-trading & sniper churn** (`24h Volume / Liquidity > 12x`),
+3. **Active SPL Mint / Freeze Authorities** (dev wallet can dilute supply or freeze buyer accounts),
+4. **Severe FDV/Liquidity overhangs** and parabolic micro-cap blowoffs.
 
-**TailGuard AI** turns live **CoinGecko Onchain API** telemetry into an autonomous **7-Factor Risk Firewall + Alpha Discovery Layer** delivered in three zero-dependency forms:
-- **Interactive Command Center UI** (`index.html`, zero external CDN/build dependencies) with live 24h OHLCV sparklines, Risk-vs-Alpha Quadrant Radar, and an interactive Pre-Trade Swap Guardrail Simulator.
-- **Model Context Protocol (MCP) Server** (`mcp_server.mjs`, stdio JSON-RPC 2.0) exposing **4 live tools** to Claude Desktop, Cursor, Codex, and Antigravity.
-- **Node.js ESM SDK & CLI** (`tailguard_engine.mjs`, `cli.mjs`) with zero npm runtime dependencies.
+**TailGuard AI** is a zero-dependency **Pre-Trade Risk Firewall** that fuses live **CoinGecko Onchain API** market microstructure with live **Solana Mainnet-Beta JSON-RPC** SPL security checks, delivered across three production interfaces:
+1. **Live Web Risk Terminal** (`index.html`, zero build/CDN dependencies)
+2. **Zero-Dependency MCP Server** (`mcp_server.mjs`, stdio JSON-RPC 2.0 exposing **5 tools** to Claude Desktop, Cursor, Codex, and Antigravity)
+3. **Node.js ESM SDK & Terminal CLI** (`tailguard_engine.mjs`, `cli.mjs`)
+
+---
+
+## How CoinGecko API is Used
+
+TailGuard AI uses the **CoinGecko Onchain API** (`https://pro-api.coingecko.com/api/v3/onchain` via `COINGECKO_API_KEY` / `x-cg-pro-api-key`) with automatic zero-config fallback to the public **GeckoTerminal v2 API** (`https://api.geckoterminal.com/api/v2`) so judges and traders can test immediately with or without a key.
+
+| CoinGecko Onchain Endpoint | Role in TailGuard Risk Math |
+| :--- | :--- |
+| `GET /networks/solana/trending_pools` | Streams live trending Solana DEX pairs (price, reserve USD, 24h volume, FDV, 1h/24h returns, buy/sell swap counts, pool creation timestamp). |
+| `GET /networks/solana/new_pools` | Powers the **Newly Launched Rug Radar**, flagging early-hour micro-cap pools before traders route orders. |
+| `GET /networks/solana/pools/{pool_address}` | Fetches fresh single-pool reserve depth and buy/sell order flow during pre-trade swap simulation. |
+| `GET /networks/solana/pools/{pool_address}/ohlcv/hour` | Renders the live **24h hourly OHLCV chart** and computes **24h realized log-return volatility** (`sqrt(var(ln(C_t/C_{t-1})) * N)`), triggering automatic 25%–50% position-size haircuts when volatility spikes. |
+| `GET /search/pools?query={q}&network=solana` | Instant long-tail token lookup by ticker or Solana pool/mint address. |
+
+All frontend views attribute data directly to **[CoinGecko API](https://www.coingecko.com/en/api)** per the official CoinGecko Attribution Guide.
+
+---
+
+## How Solana is Used
+
+TailGuard integrates directly with **Solana Mainnet-Beta** across three live layers:
+1. **Live SPL Token Security Audit via Solana Mainnet-Beta JSON-RPC** (`https://api.mainnet-beta.solana.com`, configurable via `SOLANA_RPC_URL`):
+   - `getAccountInfo` (`encoding: "jsonParsed"`) inspects each pool's base SPL mint on-chain to verify whether **`mintAuthority`** or **`freezeAuthority`** is still active. If either authority is active, TailGuard escalates immediately and hard-blocks trade approval (`Approved Clip = $0`).
+   - `getTokenSupply` + `getTokenLargestAccounts` computes live **Top-10 Solana holder concentration %** and links directly to Solscan.
+2. **Solana Wallet Connection (`Phantom` / `Solflare`)**:
+   - Traders can connect their browser Solana wallet (`window.solana.connect()`) to read live SOL balance via `getBalance`.
+3. **Guardrailed Jupiter Swap Routing (`jup.ag/swap`)**:
+   - The Pre-Trade Swap Firewall computes constant-product AMM price impact `tradeUsd / (reserveUsd/2 + tradeUsd)`, applies portfolio and OHLCV volatility caps, and outputs `APPROVE`, `CLAMP_SIZE`, or `BLOCK`.
+   - When approved or clamped, TailGuard unlocks a pre-filled **Jupiter Swap link** (`https://jup.ag/swap/USDC-{baseMint}`). When `HIGH_RISK`, `RUG_ALERT`, or an active SPL Mint/Freeze authority is detected, **Jupiter routing is hard-locked**.
+
+---
+
+## Product Screenshots
+
+### 1. Live Trending Solana Scan, 24h CoinGecko OHLCV & Solana Mainnet RPC Audit
+![TailGuard Trending Scan and Live OHLCV](docs/dashboard-preview.png)
+
+### 2. Pre-Trade Swap Firewall Blocking a High-Risk Wash-Trading Pool (`$0` & Jupiter Locked)
+![TailGuard Hard Block Firewall](docs/rug-block-firewall.png)
+
+### 3. Newly Launched Solana Pools Rug Radar (`CoinGecko /new_pools`)
+![TailGuard New Pools Rug Radar](docs/new-pools-radar.png)
 
 ---
 
@@ -27,80 +71,48 @@ Solana's long-tail DEX ecosystem (Raydium, Orca, Meteora, PumpSwap) launches tho
 ```mermaid
 flowchart LR
     CG["CoinGecko Onchain API<br/>(Pro Analyst / GeckoTerminal v2)"]
-    ENG["TailGuard 7-Factor Engine<br/>tailguard_engine.mjs"]
-    UI["Live Web Command Center<br/>index.html (OHLCV + Radar + Firewall)"]
-    MCP["Zero-Dep MCP Server<br/>mcp_server.mjs (JSON-RPC 2.0)"]
-    CLI["Terminal CLI<br/>cli.mjs"]
-    AGENTS["Solana AI Agents<br/>(Claude / Cursor / ElizaOS / Agent Kit)"]
+    SOL["Solana Mainnet-Beta JSON-RPC<br/>(SPL Mint/Freeze + Top-10 Holders)"]
+    ENG["TailGuard 7-Factor Risk Engine<br/>tailguard_engine.mjs"]
+    UI["Live Web Risk Terminal<br/>index.html + Phantom + Jupiter Lock"]
+    MCP["Zero-Dep 5-Tool MCP Server<br/>mcp_server.mjs (JSON-RPC 2.0)"]
+    CLI["Terminal CLI & Test Suite<br/>cli.mjs / test.mjs"]
 
-    CG -->|"trending_pools, new_pools,<br/>search/pools, pools/{addr}, ohlcv/hour"| ENG
+    CG -->|"trending / new / pool / ohlcv / search"| ENG
+    SOL -->|"getAccountInfo / Supply / LargestAccounts"| ENG
     ENG --> UI
     ENG --> MCP
     ENG --> CLI
-    MCP -->|"scan / audit / ohlcv / simulate_swap_guardrail"| AGENTS
 ```
 
 ---
 
-## CoinGecko Onchain API Endpoints Utilized
-
-TailGuard natively supports **CoinGecko Pro / Analyst API** (`https://pro-api.coingecko.com/api/v3/onchain` via `COINGECKO_API_KEY` / `x-cg-pro-api-key`) and seamlessly falls back to the public **GeckoTerminal v2 API** (`https://api.geckoterminal.com/api/v2`) for zero-config evaluation:
-
-| Endpoint | Purpose in TailGuard |
-| :--- | :--- |
-| `GET /networks/solana/trending_pools` | Autonomous long-tail momentum & liquidity scan |
-| `GET /networks/solana/new_pools` | High-risk early-launch rug radar |
-| `GET /networks/solana/pools/{pool_address}` | Live single-pool state lookup for pre-trade firewall |
-| `GET /networks/solana/pools/{pool_address}/ohlcv/hour` | 24h hourly candlestick sparkline + realized log-return volatility |
-| `GET /search/pools?query={q}&network=solana` | Instant symbol / mint / pool address audit |
-
----
-
-## 7-Factor Continuous Risk & Pre-Trade Firewall Model
-
-Every Solana pool receives a continuous **Risk Score (5–100)**, **Alpha Score (5–99)**, and **Verdict (`SAFE_ALPHA` / `WATCHLIST` / `HIGH_RISK` / `RUG_ALERT`)** computed across 6 weighted risk factors plus realized OHLCV volatility:
-
-1. **Liquidity Depth (0–32 pts)** — logarithmic decay from `$2k` (32 pts) to `$2.5M+` (0 pts)
-2. **Pool Maturity (0–20 pts)** — logarithmic decay from `0.5h` launch window (20 pts) to `180d+` (0 pts)
-3. **Turnover / Wash-Trade Anomaly (0–18 pts)** — penalizes `Vol/Liq > 12x` sniper churn or dead pools `< 0.08x`
-4. **Order-Flow Imbalance (0–14 pts)** — detects heavy sell distribution (`buyRatio < 44%`) or launch honeypot buying (`> 85%`)
-5. **FDV / Liquidity Overhang (0–12 pts)** — flags extreme supply dilution ratios
-6. **Drawdown & Blowoff Shock (0–14 pts)** — catches sharp 1h LP drains (`< -15%`) and micro-cap parabolic spikes
-7. **Pre-Trade Swap Firewall (`simulate_agent_swap_guardrail`)** — computes constant-product AMM price impact `trade / (reserve/2 + trade)`, applies a 24h OHLCV realized-volatility haircut, and enforces hard `APPROVE` / `CLAMP_SIZE` / `BLOCK` clip limits.
-
----
-
-## Quick Start (Zero Dependencies, Node 18+)
+## Local Setup & Quick Start (Zero Dependencies, Node.js 18+)
 
 ```bash
-# 1. Clone the repo
+# 1. Clone the repository
 git clone https://github.com/Sealkeeper/tailguard-solana-agent.git
 cd tailguard-solana-agent
 
-# 2. Run automated unit + live CoinGecko API + MCP handshake tests
+# 2. Configure optional environment variables (never commit real API keys!)
+cp .env.example .env
+
+# 3. Run automated unit + live CoinGecko API + Solana RPC + 5-tool MCP tests
 npm test
 
-# 3. Run autonomous trending or new-launch Solana scan from CLI
+# 4. Run live Solana trending / new-launch scans from CLI
 node cli.mjs scan trending
 node cli.mjs scan new
 
-# 4. Audit any Solana token or simulate an AI agent swap guardrail
+# 5. Audit a token or run the pre-trade swap guardrail from CLI
 node cli.mjs audit BONK
 node cli.mjs guard <SOLANA_POOL_ADDRESS> 2500 25000
 ```
 
-Set `COINGECKO_API_KEY` to unlock higher rate limits on CoinGecko Pro/Analyst API:
-
-```bash
-export COINGECKO_API_KEY="CG-xxxxxxxxxxxxxxxx"
-npm run scan
-```
+> **Note**: To use your CoinGecko Analyst API key in Node.js, export `COINGECKO_API_KEY="CG-..."` (or paste it into the web UI toolbar input — stored in memory only, never persisted or committed).
 
 ---
 
-## Plug into Claude Desktop / Cursor / Codex via MCP
-
-Add this block to your MCP client config:
+## Plug into Claude Desktop / Cursor / Codex via MCP (5 Tools)
 
 ```json
 {
@@ -109,7 +121,8 @@ Add this block to your MCP client config:
       "command": "node",
       "args": ["/absolute/path/to/tailguard-solana-agent/mcp_server.mjs"],
       "env": {
-        "COINGECKO_API_KEY": "OPTIONAL_COINGECKO_ANALYST_KEY"
+        "COINGECKO_API_KEY": "OPTIONAL_COINGECKO_ANALYST_KEY",
+        "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com"
       }
     }
   }
@@ -120,10 +133,13 @@ Add this block to your MCP client config:
 1. `scan_solana_longtail` — Scan `trending` or `new` Solana pools with `minLiquidityUsd` & `maxRiskScore` guardrails.
 2. `audit_solana_token` — Search & audit any Solana symbol or pool address with full 7-factor breakdown.
 3. `get_pool_ohlcv` — Fetch hourly/5m/daily OHLCV candles + realized volatility %.
-4. `simulate_agent_swap_guardrail` — Pre-trade firewall returning `APPROVE` / `CLAMP_SIZE` / `BLOCK`, `approvedTradeUsd`, and `estimatedPriceImpactPct`.
+4. `simulate_agent_swap_guardrail` — Combined CoinGecko OHLCV + AMM slippage + live Solana SPL mint pre-trade firewall (`APPROVE` / `CLAMP_SIZE` / `BLOCK`).
+5. `verify_solana_mint_security` — Direct Solana Mainnet-Beta JSON-RPC check of `mintAuthority`, `freezeAuthority`, and Top-10 holder concentration.
 
 ---
 
-## License
+## Hackathon Build Scope
+Built from scratch in December 2026 specifically for the **Superteam × CoinGecko Long Tail Solana Hackathon**.
 
-MIT — built for the Solana & CoinGecko developer ecosystem.
+## License
+MIT

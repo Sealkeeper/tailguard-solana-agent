@@ -8,6 +8,7 @@ import readline from "node:readline";
 import {
   runAutonomousScan,
   fetchPoolOhlcv,
+  fetchSolanaMintSecurity,
   searchSolanaPools,
   analyzePool,
   simulateAgentSwapGuardrail,
@@ -15,7 +16,7 @@ import {
 
 const SERVER_INFO = {
   name: "tailguard-solana-mcp",
-  version: "1.1.0",
+  version: "1.2.0",
 };
 
 const TOOLS = [
@@ -89,6 +90,18 @@ const TOOLS = [
       required: ["poolAddress"],
     },
   },
+  {
+    name: "verify_solana_mint_security",
+    description:
+      "Query Solana Mainnet-Beta JSON-RPC (getAccountInfo, getTokenSupply, getTokenLargestAccounts) to verify SPL mintAuthority, freezeAuthority, and Top-10 holder concentration in real time.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        mintAddress: { type: "string", description: "Solana SPL token mint address." },
+      },
+      required: ["mintAddress"],
+    },
+  },
 ];
 
 function send(msg) {
@@ -141,6 +154,8 @@ async function handleRequest(req) {
           portfolioUsd: Number(args.portfolioUsd ?? 20000),
           maxAllowedSlippagePct: Number(args.maxAllowedSlippagePct ?? 1.5),
         });
+      } else if (name === "verify_solana_mint_security") {
+        payload = await fetchSolanaMintSecurity(String(args.mintAddress || ""));
       } else {
         throw new Error(`Unknown tool: ${name}`);
       }

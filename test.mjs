@@ -66,7 +66,7 @@ async function runTests() {
         child.kill();
         try {
           assert.equal(responses[0].result.serverInfo.name, "tailguard-solana-mcp");
-          assert.equal(responses[1].result.tools.length, 4);
+          assert.equal(responses[1].result.tools.length, 5);
           console.log(`   PASS (MCP tools=${responses[1].result.tools.map((t) => t.name).join(", ")})`);
           resolve();
         } catch (err) {

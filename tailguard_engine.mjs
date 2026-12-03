@@ -9,6 +9,8 @@ const API_KEY = process.env.COINGECKO_API_KEY || "";
 const API_BASE = API_KEY
   ? "https://pro-api.coingecko.com/api/v3/onchain"
   : "https://api.geckoterminal.com/api/v2";
+const SOLANA_RPC_URL =
+  process.env.SOLANA_RPC_URL || "https://solana-rpc.publicnode.com";
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
@@ -513,8 +515,87 @@ export function analyzePool(rawPool) {
 }
 
 /**
+ * Query live Solana Mainnet-Beta JSON-RPC to audit SPL token mint authorities
+ * (mintAuthority, freezeAuthority) and top-10 holder concentration.
+ */
+export async function fetchSolanaMintSecurity(mintAddress) {
+  if (!mintAddress || mintAddress.length < 32) {
+    return { status: "unavailable", reason: "Invalid or missing SPL mint address" };
+  }
+  const rpcCall = async (method, params) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+      const res = await fetch(SOLANA_RPC_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error(`Solana RPC HTTP ${res.status}`);
+      const json = await res.json();
+      if (json.error) throw new Error(json.error.message || "RPC error");
+      return json.result;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  try {
+    const [acctRes, supplyRes, largestRes] = await Promise.all([
+      rpcCall("getAccountInfo", [mintAddress, { encoding: "jsonParsed" }]),
+      rpcCall("getTokenSupply", [mintAddress]).catch(() => null),
+      rpcCall("getTokenLargestAccounts", [mintAddress]).catch(() => null),
+    ]);
+
+    const parsedInfo = acctRes?.value?.data?.parsed?.info || {};
+    const mintAuthorityActive = Boolean(parsedInfo.mintAuthority);
+    const freezeAuthorityActive = Boolean(parsedInfo.freezeAuthority);
+    const decimals = Number(parsedInfo.decimals ?? 0);
+    const totalSupplyUi = Number(supplyRes?.value?.uiAmount || 0);
+
+    let top10HolderPct = null;
+    if (totalSupplyUi > 0 && Array.isArray(largestRes?.value)) {
+      const top10Sum = largestRes.value
+        .slice(0, 10)
+        .reduce((sum, acc) => sum + Number(acc.uiAmount || 0), 0);
+      top10HolderPct = Number(clamp((top10Sum / totalSupplyUi) * 100, 0, 100).toFixed(1));
+    }
+
+    const onchainFlags = [];
+    if (mintAuthorityActive) {
+      onchainFlags.push("CRITICAL: Active Solana Mint Authority (supply can be diluted arbitrarily)");
+    }
+    if (freezeAuthorityActive) {
+      onchainFlags.push("CRITICAL: Active Solana Freeze Authority (token accounts can be frozen)");
+    }
+    if (top10HolderPct !== null && top10HolderPct > 65) {
+      onchainFlags.push(`HIGH CONCENTRATION: Top 10 Solana accounts hold ${top10HolderPct}% of supply`);
+    }
+
+    return {
+      status: "verified_solana_rpc",
+      rpcEndpoint: SOLANA_RPC_URL,
+      mintAddress,
+      decimals,
+      mintAuthorityActive,
+      freezeAuthorityActive,
+      top10HolderPct,
+      onchainFlags,
+    };
+  } catch (err) {
+    return {
+      status: "rpc_unavailable",
+      mintAddress,
+      reason: err?.message || "Solana RPC unreachable",
+      onchainFlags: [],
+    };
+  }
+}
+
+/**
  * Pre-Trade Execution Firewall for Autonomous Solana Trading Agents.
- * Computes constant-product AMM price impact + live CoinGecko OHLCV volatility + rug risk.
+ * Combines CoinGecko pool depth & 24h OHLCV volatility with live Solana RPC SPL mint verification.
  */
 export async function simulateAgentSwapGuardrail({
   poolAddress,
@@ -537,23 +618,31 @@ export async function simulateAgentSwapGuardrail({
   }
 
   let ohlcv = { realizedVolatilityPct: 18, candleCount: 0, periodHigh: 0, periodLow: 0 };
+  let solanaOnchain = { status: "skipped", onchainFlags: [] };
+
   if (dataSource === "live_coingecko") {
-    try {
-      ohlcv = await fetchPoolOhlcv(poolAddress, "hour", 24);
-    } catch {
-      // Keep neutral default if OHLCV is momentarily rate-limited
-    }
+    const [ohlcvRes, mintRes] = await Promise.all([
+      fetchPoolOhlcv(poolAddress, "hour", 24).catch(() => ohlcv),
+      pool.baseTokenAddress
+        ? fetchSolanaMintSecurity(pool.baseTokenAddress)
+        : Promise.resolve(solanaOnchain),
+    ]);
+    ohlcv = ohlcvRes;
+    solanaOnchain = mintRes;
   }
 
   const audit = analyzePool(pool);
-  // Constant-product AMM half-pool reserve price impact approximation: trade / (reserve_in_usd / 2 + trade)
+  // Escalate verdict if live Solana RPC detects active freeze or mint authority
+  const hasCriticalMintRisk =
+    solanaOnchain.status === "verified_solana_rpc" &&
+    (solanaOnchain.freezeAuthorityActive || solanaOnchain.mintAuthorityActive);
+
   const halfReserve = Math.max(1, audit.liquidityUsd * 0.5);
   const estimatedPriceImpactPct = Number(
     ((tradeUsd / (halfReserve + tradeUsd)) * 100).toFixed(3)
   );
   const portfolioAllocationPct = Number(((tradeUsd / portUsd) * 100).toFixed(2));
 
-  // Compute safe ceiling from both liquidity impact and risk-adjusted portfolio cap
   const liqSafeCapUsd = Math.floor(
     (halfReserve * (maxAllowedSlippagePct / 100)) /
       (1 - maxAllowedSlippagePct / 100)
@@ -563,13 +652,16 @@ export async function simulateAgentSwapGuardrail({
   );
   const volaMultiplier = ohlcv.realizedVolatilityPct > 45 ? 0.5 : ohlcv.realizedVolatilityPct > 25 ? 0.75 : 1.0;
   const approvedTradeUsd =
-    audit.verdict === "RUG_ALERT" || audit.verdict === "HIGH_RISK"
+    audit.verdict === "RUG_ALERT" || audit.verdict === "HIGH_RISK" || hasCriticalMintRisk
       ? 0
       : Math.max(0, Math.floor(Math.min(tradeUsd, liqSafeCapUsd, portfolioCapUsd) * volaMultiplier));
 
   let decision = "APPROVE";
   const reasons = [];
-  if (audit.verdict === "RUG_ALERT" || audit.verdict === "HIGH_RISK") {
+  if (hasCriticalMintRisk) {
+    decision = "BLOCK";
+    reasons.push(...solanaOnchain.onchainFlags);
+  } else if (audit.verdict === "RUG_ALERT" || audit.verdict === "HIGH_RISK") {
     decision = "BLOCK";
     reasons.push(`Pool verdict is ${audit.verdict} (Risk Score ${audit.riskScore}/100).`);
   } else if (approvedTradeUsd < tradeUsd) {
@@ -584,7 +676,7 @@ export async function simulateAgentSwapGuardrail({
       reasons.push(`24h realized OHLCV volatility (${ohlcv.realizedVolatilityPct}%) triggered automatic size haircut.`);
     }
   } else {
-    reasons.push(`Cleared all 7 rug heuristics, AMM slippage (${estimatedPriceImpactPct}%), and volatility checks.`);
+    reasons.push(`Cleared 7 CoinGecko risk heuristics, live Solana SPL mint audit, AMM slippage (${estimatedPriceImpactPct}%), and OHLCV volatility.`);
   }
 
   return {
@@ -592,6 +684,7 @@ export async function simulateAgentSwapGuardrail({
     decision,
     poolName: audit.name,
     poolAddress: audit.address,
+    baseTokenMint: audit.baseTokenAddress || null,
     verdict: audit.verdict,
     riskScore: audit.riskScore,
     alphaScore: audit.alphaScore,
@@ -601,8 +694,13 @@ export async function simulateAgentSwapGuardrail({
     portfolioAllocationPct,
     realizedVolatility24hPct: ohlcv.realizedVolatilityPct,
     recommendedStopLossPct: audit.agentActionPlan.stopLossPct,
+    solanaOnchainSecurity: solanaOnchain,
+    jupiterSwapUrl:
+      decision !== "BLOCK" && audit.baseTokenAddress
+        ? `https://jup.ag/swap/USDC-${audit.baseTokenAddress}`
+        : null,
     reasons,
-    flags: audit.flags,
+    flags: [...audit.flags, ...(solanaOnchain.onchainFlags || [])],
     evaluatedAt: new Date().toISOString(),
   };
 }
@@ -788,6 +886,7 @@ export default {
   fetchNewSolanaPools,
   fetchSolanaPoolByAddress,
   fetchPoolOhlcv,
+  fetchSolanaMintSecurity,
   searchSolanaPools,
   normalizePool,
   analyzePool,
