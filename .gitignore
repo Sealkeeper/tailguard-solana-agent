@@ -1,0 +1,5 @@
+node_modules/
+.env
+tailguard_qa*.png
+*.mp4
+*.webm

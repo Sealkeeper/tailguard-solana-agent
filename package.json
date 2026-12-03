@@ -1,0 +1,31 @@
+{
+  "name": "tailguard-solana-agent",
+  "version": "1.1.0",
+  "description": "Autonomous Solana long-tail rug-risk firewall, alpha discovery UI, and zero-dependency MCP server powered by CoinGecko Onchain API.",
+  "type": "module",
+  "main": "tailguard_engine.mjs",
+  "bin": {
+    "tailguard": "./cli.mjs",
+    "tailguard-mcp": "./mcp_server.mjs"
+  },
+  "scripts": {
+    "scan": "node cli.mjs scan trending",
+    "scan:new": "node cli.mjs scan new",
+    "mcp": "node mcp_server.mjs",
+    "test": "node test.mjs"
+  },
+  "keywords": [
+    "solana",
+    "coingecko",
+    "mcp",
+    "ai-agent",
+    "defi",
+    "rug-check",
+    "long-tail",
+    "superteam"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
