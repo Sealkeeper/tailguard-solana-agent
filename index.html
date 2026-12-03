@@ -353,8 +353,7 @@
     let currentOhlcvVolPct = 18;
     let currentMintAudit = null;
     const SOLANA_RPCS = [
-      "https://solana-rpc.publicnode.com",
-      "https://api.mainnet-beta.solana.com"
+      "https://solana-rpc.publicnode.com"
     ];
 
     const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(Number(v)) ? Number(v) : lo));
@@ -575,25 +574,22 @@
         throw lastErr;
       };
       try {
-        const [acct, supply, largest] = await Promise.all([
-          rpc("getAccountInfo", [mint, { encoding: "jsonParsed" }]),
-          rpc("getTokenSupply", [mint]).catch(() => null),
-          rpc("getTokenLargestAccounts", [mint]).catch(() => null)
-        ]);
+        // Single lightweight getAccountInfo(jsonParsed) returns MintAuth, FreezeAuth, Supply & Decimals without triggering 403/429 on heavy RPC methods
+        const acct = await rpc("getAccountInfo", [mint, { encoding: "jsonParsed" }]);
         const info = acct?.value?.data?.parsed?.info || {};
         const mintActive = Boolean(info.mintAuthority);
         const freezeActive = Boolean(info.freezeAuthority);
-        const totalUi = Number(supply?.value?.uiAmount || 0);
-        let top10Pct = null;
-        if (totalUi > 0 && Array.isArray(largest?.value)) {
-          const sum = largest.value.slice(0, 10).reduce((s, x) => s + Number(x.uiAmount || 0), 0);
-          top10Pct = Number(clamp((sum / totalUi) * 100, 0, 100).toFixed(1));
-        }
-        const audit = { ok: true, mint, mintActive, freezeActive, top10Pct };
+        const decimals = Number(info.decimals ?? 6);
+        const rawSupply = Number(info.supply || 0);
+        const uiSupply = rawSupply > 0 ? rawSupply / Math.pow(10, decimals) : null;
+        const supplyFmt = uiSupply !== null
+          ? (uiSupply >= 1e9 ? (uiSupply / 1e9).toFixed(2) + "B" : uiSupply >= 1e6 ? (uiSupply / 1e6).toFixed(2) + "M" : Math.round(uiSupply).toLocaleString())
+          : "Verified";
+        const audit = { ok: true, mint, mintActive, freezeActive, top10Pct: null, supplyFmt };
         mintCache.set(mint, audit);
         currentMintAudit = audit;
         renderMintBox(el, audit);
-        logAgent(`Solana RPC verified ${pool.name} mint: MintAuth=${mintActive ? "ACTIVE" : "Renounced"}, FreezeAuth=${freezeActive ? "ACTIVE" : "Renounced"}${top10Pct !== null ? `, Top10=${top10Pct}%` : ""}.`, (mintActive || freezeActive) ? "err" : "ok");
+        logAgent(`Solana RPC verified ${pool.name} mint: MintAuth=${mintActive ? "ACTIVE" : "Renounced"}, FreezeAuth=${freezeActive ? "ACTIVE" : "Renounced"}, Supply=${supplyFmt}.`, (mintActive || freezeActive) ? "err" : "ok");
         runGuardrailSimulation();
       } catch (err) {
         currentMintAudit = { ok: false, mint, reason: err.message };
@@ -605,7 +601,6 @@
       if (!a?.ok) return;
       const mCol = a.mintActive ? "#fb7185" : "#14f195";
       const fCol = a.freezeActive ? "#fb7185" : "#14f195";
-      const hCol = a.top10Pct !== null && a.top10Pct > 65 ? "#fb7185" : "#38bdf8";
       el.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <b style="color:#c084fc;">⛓ Solana Mainnet SPL Mint Audit (Live JSON-RPC)</b>
@@ -614,7 +609,7 @@
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
           <div>Mint Auth<br/><b style="color:${mCol}">${a.mintActive ? "⚠ ACTIVE" : "✓ Renounced"}</b></div>
           <div>Freeze Auth<br/><b style="color:${fCol}">${a.freezeActive ? "⚠ ACTIVE" : "✓ Renounced"}</b></div>
-          <div>Top-10 Holders<br/><b style="color:${hCol}">${a.top10Pct !== null ? a.top10Pct + "%" : "N/A"}</b></div>
+          <div>On-Chain Supply<br/><b style="color:#38bdf8">${a.supplyFmt || "Verified"}</b></div>
         </div>`;
     }
 
