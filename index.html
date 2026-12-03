@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%239945ff'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%2314f195' font-family='sans-serif' font-weight='900' font-size='32'>TG</text></svg>" />
   <title>TailGuard AI — Autonomous Solana Long-Tail Risk Firewall & Alpha Agent</title>
   <style>
     :root {
@@ -98,8 +99,11 @@
     .c-amber { color: var(--amber); }
     .c-red { color: var(--red); }
 
-    .main-grid { display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 16px; align-items: start; }
-    @media (max-width: 1100px) { .main-grid { grid-template-columns: 1fr; } }
+    .main-grid { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr); gap: 16px; align-items: start; }
+    @media (max-width: 1100px) { .main-grid { grid-template-columns: minmax(0, 1fr); } }
+    .left-col, .right-col, .card, .bottom-pair > * { min-width: 0; max-width: 100%; }
+    .toolbar .input, .toolbar select { max-width: 100%; }
+    @media (max-width: 640px) { .sim-inputs { grid-template-columns: 1fr; } .toolbar .input, .toolbar select { width: 100% !important; } }
 
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
