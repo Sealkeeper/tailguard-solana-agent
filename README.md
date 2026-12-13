@@ -4,6 +4,7 @@
 
 > **Superteam × CoinGecko `Long Tail` Solana Hackathon — Trading & Financial Markets Track**
 > **Live Interactive App**: **[https://sealkeeper.github.io/tailguard-solana-agent/](https://sealkeeper.github.io/tailguard-solana-agent/)**
+> **Video Demo (51s Narrated Walkthrough)**: **[https://youtu.be/eTkxc0Ddzgk](https://youtu.be/eTkxc0Ddzgk)** ([Backup HD Web Player](https://sealkeeper.github.io/tailguard-solana-agent/demo.html))
 > **Data Attribution**: On-chain Solana DEX pool telemetry & OHLCV data powered by **[CoinGecko API](https://www.coingecko.com/en/api)** & GeckoTerminal.
 
 ![TailGuard AI Live Solana Dashboard](docs/dashboard-preview.png)
