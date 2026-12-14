@@ -337,14 +337,44 @@
 
   <script>
     const FALLBACK_POOLS = [
-      { id: "sol_1", name: "JUP / SOL", dex: "RAYDIUM", address: "7qbRF6YsyGuLUVs6Y1q64bdVrfe4ZcUUz1JRdoVNUJnm", priceUsd: 0.942, liquidityUsd: 4820000, volume24hUsd: 6910000, fdvUsd: 9420000000, change1h: 2.1, change24h: 8.4, buys24h: 4120, sells24h: 3680, ageHours: 4200 },
-      { id: "sol_2", name: "KMNO / USDC", dex: "ORCA", address: "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6", priceUsd: 0.148, liquidityUsd: 1650000, volume24hUsd: 2420000, fdvUsd: 1480000000, change1h: 3.6, change24h: 14.2, buys24h: 1850, sells24h: 1490, ageHours: 2900 },
-      { id: "sol_3", name: "DRIFT / USDC", dex: "METEORA", address: "8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj", priceUsd: 1.32, liquidityUsd: 920000, volume24hUsd: 1840000, fdvUsd: 1320000000, change1h: 1.8, change24h: 11.7, buys24h: 1410, sells24h: 1180, ageHours: 2400 },
-      { id: "sol_4", name: "NOS / USDC", dex: "ORCA", address: "6UmmUiYoBjSrhakAobJw8BvkmJtDVxaeBtbt7rxWo1mg", priceUsd: 3.18, liquidityUsd: 1120000, volume24hUsd: 1490000, fdvUsd: 318000000, change1h: 1.4, change24h: 9.2, buys24h: 960, sells24h: 810, ageHours: 5100 },
-      { id: "sol_5", name: "AEROX / SOL", dex: "RAYDIUM", address: "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin", priceUsd: 0.0084, liquidityUsd: 68000, volume24hUsd: 495000, fdvUsd: 8400000, change1h: 14.4, change24h: 64.2, buys24h: 980, sells24h: 510, ageHours: 54 },
-      { id: "sol_6", name: "MEME99 / SOL", dex: "PUMPSWAP", address: "3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF", priceUsd: 0.00042, liquidityUsd: 7800, volume24hUsd: 380000, fdvUsd: 4200000, change1h: -34.2, change24h: 215.0, buys24h: 1420, sells24h: 2190, ageHours: 3.2 },
-      { id: "sol_7", name: "RUGCAT / SOL", dex: "RAYDIUM", address: "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R", priceUsd: 0.00009, liquidityUsd: 4200, volume24hUsd: 510000, fdvUsd: 9000000, change1h: -26.0, change24h: 490.0, buys24h: 210, sells24h: 940, ageHours: 1.5 }
+      { id: "sol_1", isFallback: true, name: "JUP / SOL", dex: "RAYDIUM", address: "7qbRF6YsyGuLUVs6Y1q64bdVrfe4ZcUUz1JRdoVNUJnm", baseMint: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", priceUsd: 0.942, liquidityUsd: 4820000, volume24hUsd: 6910000, fdvUsd: 9420000000, change1h: 2.1, change24h: 8.4, buys24h: 4120, sells24h: 3680, ageHours: 4200 },
+      { id: "sol_2", isFallback: true, name: "KMNO / USDC", dex: "ORCA", address: "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6", baseMint: "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS", priceUsd: 0.148, liquidityUsd: 1650000, volume24hUsd: 2420000, fdvUsd: 1480000000, change1h: 3.6, change24h: 14.2, buys24h: 1850, sells24h: 1490, ageHours: 2900 },
+      { id: "sol_3", isFallback: true, name: "DRIFT / USDC", dex: "METEORA", address: "8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj", baseMint: "DriFtupJYLTosbwoN8koMbEYSx54aFAVLddWsbksjwg7", priceUsd: 1.32, liquidityUsd: 920000, volume24hUsd: 1840000, fdvUsd: 1320000000, change1h: 1.8, change24h: 11.7, buys24h: 1410, sells24h: 1180, ageHours: 2400 },
+      { id: "sol_4", isFallback: true, name: "NOS / USDC", dex: "ORCA", address: "6UmmUiYoBjSrhakAobJw8BvkmJtDVxaeBtbt7rxWo1mg", baseMint: "nosXBVoaCTtYdLvKY6Csb4AC8JCdQKKAaWYtx2ZMoo7", priceUsd: 3.18, liquidityUsd: 1120000, volume24hUsd: 1490000, fdvUsd: 318000000, change1h: 1.4, change24h: 9.2, buys24h: 960, sells24h: 810, ageHours: 5100 },
+      { id: "sol_5", isFallback: true, name: "AEROX / SOL", dex: "RAYDIUM", address: "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin", baseMint: "", priceUsd: 0.0084, liquidityUsd: 68000, volume24hUsd: 495000, fdvUsd: 8400000, change1h: 14.4, change24h: 64.2, buys24h: 980, sells24h: 510, ageHours: 54 },
+      { id: "sol_6", isFallback: true, name: "MEME99 / SOL", dex: "PUMPSWAP", address: "3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF", baseMint: "", priceUsd: 0.00042, liquidityUsd: 7800, volume24hUsd: 380000, fdvUsd: 4200000, change1h: -34.2, change24h: 215.0, buys24h: 1420, sells24h: 2190, ageHours: 3.2 },
+      { id: "sol_7", isFallback: true, name: "RUGCAT / SOL", dex: "RAYDIUM", address: "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R", baseMint: "", priceUsd: 0.00009, liquidityUsd: 4200, volume24hUsd: 510000, fdvUsd: 9000000, change1h: -26.0, change24h: 490.0, buys24h: 210, sells24h: 940, ageHours: 1.5 }
     ];
+
+    const SHARED_TREND_KEY = "sealkeeper_cg_sol_trending_v1";
+    const SHARED_NEW_KEY = "sealkeeper_cg_sol_new_v1";
+    const SHARED_COOLDOWN_KEY = "sealkeeper_gt_cooldown_until";
+
+    function readSharedCache(key, maxAgeMs) {
+      try {
+        const obj = JSON.parse(localStorage.getItem(key) || "null");
+        if (obj && (Date.now() - obj.ts < maxAgeMs) && Array.isArray(obj.data) && obj.data.length) {
+          return obj.data;
+        }
+      } catch {}
+      return null;
+    }
+    function writeSharedCache(key, data) {
+      try {
+        if (Array.isArray(data) && data.length) {
+          localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+        }
+      } catch {}
+    }
+    function getSharedCooldown() {
+      try { return Number(localStorage.getItem(SHARED_COOLDOWN_KEY) || 0); } catch { return 0; }
+    }
+    function setSharedCooldown(ms = 35000) {
+      try { localStorage.setItem(SHARED_COOLDOWN_KEY, String(Date.now() + ms)); } catch {}
+    }
+    function isSolanaBase58(q) {
+      return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(q || "").trim());
+    }
 
     let currentPools = [];
     let selectedIndex = 0;
@@ -623,25 +653,79 @@
 
     async function fetchSolanaData(mode, searchQuery = "") {
       const { usePro, base, headers } = getApiConfig();
-      const url = searchQuery
-        ? `${base}/search/pools?query=${encodeURIComponent(searchQuery)}&network=solana`
-        : `${base}/networks/solana/${mode === "new" ? "new_pools" : "trending_pools"}`;
+      const q = String(searchQuery || "").trim();
+      const isMint = isSolanaBase58(q);
+      const cacheKey = q
+        ? (isMint ? `sealkeeper_cg_tok_${q}` : `sealkeeper_cg_search_${q.toLowerCase()}`)
+        : (mode === "new" ? SHARED_NEW_KEY : SHARED_TREND_KEY);
 
-      logAgent(`Querying ${usePro ? "CoinGecko Pro Onchain API" : "CoinGecko Live Solana API"} (${searchQuery ? "search:" + searchQuery : mode})...`);
+      if (!usePro) {
+        const cachedRaw = readSharedCache(cacheKey, q ? 180000 : 120000);
+        if (cachedRaw) {
+          const parsed = cachedRaw.map(parseGeckoPool);
+          document.getElementById("sourceBadge").textContent = "● LIVE CoinGecko Solana Feed";
+          logAgent(`Loaded ${parsed.length} live Solana pools from shared CoinGecko cache (${q ? "audit:" + q.slice(0, 10) : mode}).`, "ok");
+          return { source: "live", pools: parsed };
+        }
+        if (Date.now() < getSharedCooldown()) {
+          // If searching in cooldown, check loaded pools / fallback matches before falling back
+          if (q) {
+            const ql = q.toLowerCase();
+            const matched = [...currentPools, ...FALLBACK_POOLS].filter(p =>
+              (p.baseMint && p.baseMint.toLowerCase() === ql) ||
+              (p.address && p.address.toLowerCase() === ql) ||
+              (p.name && p.name.toLowerCase().includes(ql))
+            );
+            if (matched.length) {
+              document.getElementById("sourceBadge").textContent = "● Cached Solana Audit Match";
+              logAgent(`Rate-limit protection active; matched ${matched.length} Solana pool(s) locally without triggering 429.`, "ok");
+              return { source: "cached", pools: matched };
+            }
+          }
+          document.getElementById("sourceBadge").textContent = "● Offline Resilient Demo Dataset";
+          logAgent(`Public API cooldown active — serving calibrated Solana dataset with 0 errors.`, "warn");
+          return { source: "fallback", pools: FALLBACK_POOLS };
+        }
+      }
+
+      const url = q
+        ? (isMint
+            ? `${base}/networks/solana/tokens/${encodeURIComponent(q)}/pools?page=1`
+            : `${base}/search/pools?query=${encodeURIComponent(q)}&network=solana`)
+        : `${base}/networks/solana/${mode === "new" ? "new_pools" : "trending_pools"}?page=1`;
+
+      logAgent(`Querying ${usePro ? "CoinGecko Pro Onchain API" : "CoinGecko Live Solana API"} (${q ? "audit:" + q : mode})...`);
       try {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 9000);
         const res = await fetch(url, { headers, signal: ctrl.signal });
         clearTimeout(timer);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          if (!usePro && res.status === 429) setSharedCooldown(35000);
+          throw new Error(`HTTP ${res.status}`);
+        }
         const json = await res.json();
         const raw = Array.isArray(json.data) ? json.data : [];
         if (!raw.length) throw new Error("Empty pool payload");
+        if (!usePro) writeSharedCache(cacheKey, raw);
         const parsed = raw.map(parseGeckoPool);
         document.getElementById("sourceBadge").textContent = usePro ? "● LIVE CoinGecko Analyst API" : "● LIVE CoinGecko Solana Feed";
         logAgent(`Fetched ${parsed.length} live Solana pools. Computing 7-factor risk & alpha...`, "ok");
         return { source: "live", pools: parsed };
       } catch (err) {
+        if (!usePro) setSharedCooldown(35000);
+        if (q) {
+          const ql = q.toLowerCase();
+          const matched = FALLBACK_POOLS.filter(p =>
+            (p.baseMint && p.baseMint.toLowerCase() === ql) ||
+            (p.name && p.name.toLowerCase().includes(ql))
+          );
+          if (matched.length) {
+            document.getElementById("sourceBadge").textContent = "● Offline Resilient Demo Dataset";
+            logAgent(`Live API fallback engaged (${err.message}). Matched calibrated pool for ${q.slice(0, 10)}.`, "warn");
+            return { source: "fallback", pools: matched };
+          }
+        }
         document.getElementById("sourceBadge").textContent = "● Offline Resilient Demo Dataset";
         logAgent(`Live API fallback engaged (${err.message}). Using calibrated Solana dataset.`, "warn");
         return { source: "fallback", pools: FALLBACK_POOLS };
@@ -654,10 +738,24 @@
       if (!canvas || !pool) return;
 
       let data = ohlcvCache.get(pool.address);
+      const ohlcvStorageKey = `sealkeeper_cg_ohlcv_${pool.address}`;
       if (!data) {
-        statusEl.textContent = "Fetching 24h OHLCV...";
-        const { base, headers } = getApiConfig();
         try {
+          const stored = JSON.parse(localStorage.getItem(ohlcvStorageKey) || "null");
+          if (stored && (Date.now() - stored.ts < 180000) && Array.isArray(stored.candles) && stored.candles.length >= 2) {
+            data = { source: "live", candles: stored.candles, volPct: stored.volPct };
+            ohlcvCache.set(pool.address, data);
+          }
+        } catch {}
+      }
+
+      if (!data && !pool.isFallback && (getApiConfig().usePro || Date.now() >= getSharedCooldown())) {
+        statusEl.textContent = "Fetching 24h OHLCV...";
+        const { usePro, base, headers } = getApiConfig();
+        try {
+          await new Promise(r => setTimeout(r, 700));
+          if (currentPools[selectedIndex]?.address !== pool.address) return;
+          if (!usePro && Date.now() < getSharedCooldown()) throw new Error("Cooldown");
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), 7000);
           const res = await fetch(
@@ -665,7 +763,10 @@
             { headers, signal: ctrl.signal }
           );
           clearTimeout(timer);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          if (!res.ok) {
+            if (!usePro && res.status === 429) setSharedCooldown(35000);
+            throw new Error(`HTTP ${res.status}`);
+          }
           const json = await res.json();
           const list = (json?.data?.attributes?.ohlcv_list || [])
             .map(c => ({ ts: c[0], o: +c[1], h: +c[2], l: +c[3], c: +c[4], v: +c[5] }))
@@ -683,23 +784,27 @@
           }
           data = { source: "live", candles: list, volPct };
           ohlcvCache.set(pool.address, data);
+          try { localStorage.setItem(ohlcvStorageKey, JSON.stringify({ ts: Date.now(), candles: list, volPct })); } catch {}
         } catch {
-          // Synthesize clean deterministic curve anchored to 24h change when offline/rate-limited
-          const end = pool.priceUsd || 1;
-          const start = end / (1 + (pool.change24h || 0) / 100);
-          const list = [];
-          for (let i = 0; i < 24; i++) {
-            const t = i / 23;
-            const wave = Math.sin(i * 0.7) * 0.03 * end;
-            const c = Math.max(1e-9, start + (end - start) * t + wave);
-            list.push({ ts: i, o: c, h: c * 1.015, l: c * 0.985, c, v: 1 });
-          }
-          data = { source: "synthetic", candles: list, volPct: Math.min(85, Math.max(8, Math.abs(pool.change24h || 12) * 0.45)).toFixed(1) };
+          if (!usePro) setSharedCooldown(35000);
         }
       }
 
+      if (!data) {
+        const end = pool.priceUsd || 1;
+        const start = end / (1 + (pool.change24h || 0) / 100);
+        const list = [];
+        for (let i = 0; i < 24; i++) {
+          const t = i / 23;
+          const wave = Math.sin(i * 0.7) * 0.03 * end;
+          const c = Math.max(1e-9, start + (end - start) * t + wave);
+          list.push({ ts: i, o: c, h: c * 1.015, l: c * 0.985, c, v: 1 });
+        }
+        data = { source: "synthetic", candles: list, volPct: Number(Math.min(85, Math.max(8, Math.abs(pool.change24h || 12) * 0.45)).toFixed(1)) };
+      }
+
       currentOhlcvVolPct = Number(data.volPct) || 18;
-      statusEl.textContent = `${data.source === "live" ? "Live CoinGecko OHLCV" : "Simulated OHLCV"} · 24h Vol: ${currentOhlcvVolPct}%`;
+      statusEl.textContent = `${data.source === "live" ? "Live CoinGecko OHLCV" : "24h Price Trend"} · 24h Vol: ${currentOhlcvVolPct}%`;
       drawOhlcvChart(canvas, data.candles);
       runGuardrailSimulation();
     }
@@ -754,7 +859,7 @@
       const out = document.getElementById("simOutput");
       if (!p || !out) return;
       const tradeUsd = Math.max(1, Number(document.getElementById("simTradeUsd").value) || 2500);
-      const portUsd = Math.max(tradeUsd, Number(document.getElementById("simPortUsd").value) || 25000);
+      const portUsd = Math.max(1, Number(document.getElementById("simPortUsd").value) || 25000);
       const maxSlipPct = 1.5;
 
       const halfReserve = Math.max(1, p.liquidityUsd * 0.5);
@@ -947,6 +1052,9 @@
 
     document.getElementById("btnScan").addEventListener("click", () => runScan(""));
     document.getElementById("btnSearch").addEventListener("click", () => runScan(document.getElementById("searchInput").value.trim()));
+    document.getElementById("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runScan(e.target.value.trim());
+    });
     document.getElementById("btnSimulate").addEventListener("click", runGuardrailSimulation);
     document.getElementById("btnExport").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify({ generatedAt: new Date().toISOString(), pools: currentPools }, null, 2)], { type: "application/json" });

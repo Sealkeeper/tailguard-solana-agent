@@ -605,7 +605,7 @@ export async function simulateAgentSwapGuardrail({
 } = {}) {
   if (!poolAddress) throw new TypeError("poolAddress is required");
   const tradeUsd = Math.max(1, Number(proposedTradeUsd) || 1000);
-  const portUsd = Math.max(tradeUsd, Number(portfolioUsd) || 20000);
+  const portUsd = Math.max(1, Number(portfolioUsd) || 20000);
 
   let pool;
   let dataSource = "live_coingecko";
