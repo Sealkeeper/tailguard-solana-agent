@@ -749,11 +749,11 @@
         } catch {}
       }
 
-      if (!data && !pool.isFallback && (getApiConfig().usePro || Date.now() >= getSharedCooldown())) {
+      if (!data && !pool.isFallback && (pool.ageHours || 0) >= 1.5 && (getApiConfig().usePro || Date.now() >= getSharedCooldown())) {
         statusEl.textContent = "Fetching 24h OHLCV...";
         const { usePro, base, headers } = getApiConfig();
         try {
-          await new Promise(r => setTimeout(r, 700));
+          await new Promise(r => setTimeout(r, 1200));
           if (currentPools[selectedIndex]?.address !== pool.address) return;
           if (!usePro && Date.now() < getSharedCooldown()) throw new Error("Cooldown");
           const ctrl = new AbortController();
